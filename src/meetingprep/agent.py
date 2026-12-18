@@ -30,9 +30,9 @@ def step(state: AgentState, tool_name: str) -> AgentState:
 def run(domain: str, prospect: str) -> AgentState:
     """Synchronous loop: plan -> call tool -> repeat until done.
 
-    The real implementation uses LangGraph for branching/conditional edges and
-    parallel fan-out, but this loop is the interface the rest of the system
-    depends on. See ADR-001 for why we kept this shim.
+    This loop is the whole orchestration today. Callers depend only on
+    run(domain, prospect) -> AgentState, so the internals can move to LangGraph
+    later without changing them (see ADR-001).
     """
     state = AgentState(domain=domain, prospect=prospect)
     safety_max = 20

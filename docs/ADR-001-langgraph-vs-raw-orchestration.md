@@ -1,8 +1,8 @@
 # ADR-001: LangGraph vs raw orchestration for the meeting-prep agent
 
-**Status:** Accepted
+**Status:** Accepted, not yet implemented. The code runs Option A (a plain loop) behind `agent.run`; the LangGraph cut-over is action item 2 below.
 **Date:** 2026-04-25
-**Deciders:** GTM eng, ML platform
+**Author:** Chaim Jacobs (solo project)
 
 ## Context
 
@@ -68,6 +68,6 @@ We also keep the public surface of `agent.run(domain, prospect) -> AgentState` i
 
 ## Action Items
 
-1. Land the shim and tests against the loop interface (this PR).
+1. Land the shim and tests against the loop interface (done).
 2. Cut over the planner to a real `StateGraph` once we add parallel tools.
 3. Add a LangSmith integration behind an opt-in flag.

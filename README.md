@@ -1,32 +1,22 @@
 # meeting-prep-agent
 
-A pre-call research agent for B2B sales reps. Give it a company domain and the prospect's name; get back a one-page brief with recent news, funding history, recent product launches, key people, competitive context, and three suggested talk tracks. The agent uses Claude with tool use to fetch and reason over public sources, and it stops when the brief is good enough — it doesn't make up sources to fill space.
+A pre-call research brief generator for B2B sales reps. Give it a company domain and the prospect's name; get back a one-page markdown brief with recent news, funding, open roles, the prospect's background and competitive framing.
+
+> **Status: scaffold.** Today this is a deterministic planner loop over five tools that return fixture data, plus a markdown template. It makes no LLM or network calls yet. Next steps are real data sources for the tools and a Claude call to write the TL;DR and talk tracks. See [Roadmap](#roadmap).
 
 ## The GTM problem this solves
 
-Thirty minutes before every demo, a rep does the same fifteen Google searches in a different order and copy-pastes the results into a Notion doc. The brief that results is the same shape every time. This agent does that prep deterministically, in 60 seconds, and produces a markdown brief that's actually formatted for skimming on a phone before the call.
+Thirty minutes before every demo, a rep does the same fifteen Google searches in a different order and copy-pastes the results into a Notion doc. The brief that results is the same shape every time. The goal is to make that prep a single command that produces a brief formatted for skimming on a phone before the call.
 
 ## Quick start
 
 ```bash
 pip install -r requirements.txt
-export ANTHROPIC_API_KEY=sk-...
+pip install -e .
 python -m meetingprep.cli prep --domain notion.so --prospect "Sara Patel"
 ```
 
-Sample output (truncated):
-
-```markdown
-# Notion · Sara Patel · prep brief
-
-## TL;DR
-Notion is in an aggressive enterprise expansion phase post their AI launch. Sara, recently promoted from Senior Manager to Director, is building out a new RevOps function. She's likely buying tooling, not maintaining it.
-
-## Recent signals
-- 2026-04-02 — Launched Notion Calendar AI scheduling (TechCrunch)
-- 2026-03-18 — Posted job: "Sales Engineer" (their first SE hire)
-...
-```
+The fixture data covers one example company and one example person. It is invented for testing: the headlines, people and figures are not real.
 
 ## Architecture
 
@@ -36,8 +26,8 @@ flowchart LR
     B --> C{What do I still need?}
     C -->|news| D[news_search tool]
     C -->|jobs| E[jobs_fetch tool]
-    C -->|funding| F[crunchbase_lookup tool]
-    C -->|people| G[linkedin_search tool]
+    C -->|funding| F[funding_lookup tool]
+    C -->|people| G[people_lookup tool]
     D --> C
     E --> C
     F --> C
@@ -46,7 +36,7 @@ flowchart LR
     H --> I[Markdown brief]
 ```
 
-See `docs/ADR-001-langgraph-vs-raw-orchestration.md` for the design discussion behind picking LangGraph over a hand-rolled state machine.
+The planner is currently a plain Python loop that calls each tool once and stops. `docs/ADR-001-langgraph-vs-raw-orchestration.md` weighs moving to LangGraph once tools run in parallel or need conditional branches.
 
 ## Tools the agent has
 
@@ -58,13 +48,13 @@ See `docs/ADR-001-langgraph-vs-raw-orchestration.md` for the design discussion b
 | `people_lookup` | Title, tenure, recent moves for a person |
 | `competitor_compare` | Two-sentence framing vs each known competitor |
 
-All tools are mocked by default so the repo runs end-to-end without API keys. The mock responses are based on real public companies so the output looks like the real thing.
+All five tools return fixture data, so the repo runs end-to-end without API keys or network access.
 
 ## Layout
 
 ```
 src/meetingprep/
-  agent.py        LangGraph state graph: planner -> tools -> writer
+  agent.py        Planner loop: pick next tool -> call it -> repeat until done
   tools.py        Tool definitions + mock implementations
   writer.py       Markdown brief template
   cli.py
@@ -72,5 +62,11 @@ docs/
   ADR-001-langgraph-vs-raw-orchestration.md
 tests/
 ```
+
+## Roadmap
+
+1. Real sources behind the tools (news search API, careers-page fetch, funding data).
+2. A Claude call that writes the TL;DR and three talk tracks from the fetched evidence, citing which tool result each claim came from.
+3. Parallel tool calls, and the LangGraph decision in ADR-001 revisited at that point.
 
 MIT.
