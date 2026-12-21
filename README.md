@@ -1,6 +1,6 @@
 # meeting-prep-agent
 
-A pre-call research brief generator for B2B sales reps. Give it a company domain and the prospect's name; get back a one-page markdown brief with recent news, funding, open roles, the prospect's background and competitive framing.
+Generate a one-page Markdown meeting brief offline. A deterministic planner calls five tools backed by fictional examples. It needs no network connection or API key.
 
 > **Status: scaffold.** Today this is a deterministic planner loop over five tools that return fixture data, plus a markdown template. It makes no LLM or network calls yet. Next steps are real data sources for the tools and a Claude call to write the TL;DR and talk tracks. See [Roadmap](#roadmap).
 
@@ -13,7 +13,7 @@ Thirty minutes before every demo, a rep does the same fifteen Google searches in
 ```bash
 pip install -r requirements.txt
 pip install -e .
-python -m meetingprep.cli prep --domain notion.so --prospect "Sara Patel"
+python -m meetingprep.cli --domain notion.so --prospect "Sara Patel"
 ```
 
 The fixture data covers one example company and one example person. It is invented for testing: the headlines, people and figures are not real.
